@@ -1,0 +1,8 @@
+Flask
+pdfplumber
+PyMuPDF
+pandas
+scikit-learn
+sentence-transformers
+pytesseract
+Pillow

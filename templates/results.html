@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Results | InternLoom</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold mb-0">📊 Shortlisting Results</h1>
+            <p class="text-muted mb-0">Shortlisted, then Reserve, then below cutoff, then parse failures</p>
+        </div>
+        <div>
+            <a href="/" class="btn btn-outline-dark me-2">⬅ New Search</a>
+            {% if csv_available %}
+            <a href="/download-csv" class="btn btn-dark">⬇ Download CSV</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <h6 class="fw-semibold">Job Requirements</h6>
+            <p class="mb-1"><strong>Required Skills:</strong>
+                {{ required_skills | join(", ") if required_skills else "None specified" }}</p>
+            <p class="mb-1"><strong>Preferred Skills:</strong>
+                {{ preferred_skills | join(", ") if preferred_skills else "None specified" }}</p>
+            <p class="mb-0"><strong>CGPA Minimum:</strong>
+                {{ cgpa_min if cgpa_min is not none else "None specified" }}</p>
+        </div>
+    </div>
+
+    {% if summary %}
+    <div class="card mb-4 shadow-sm border-primary">
+        <div class="card-body">
+            <h6 class="fw-semibold">Summary</h6>
+            <p class="mb-0">
+                <strong>{{ summary.candidates_evaluated }}</strong> candidates evaluated &middot;
+                <strong>{{ summary.candidates_shortlisted }}</strong> shortlisted
+                {% if summary.slots_available is not none %}(of {{ summary.slots_available }} slot(s)){% else %}(no slot cap specified in JD){% endif %} &middot;
+                <strong>{{ summary.reserve_count }}</strong> in Reserve &middot;
+                <strong>{{ summary.not_shortlisted_count }}</strong> below cutoff &middot;
+                score cutoff used: <strong>{{ summary.score_cutoff_used }}</strong> &middot;
+                <strong>{{ summary.parse_failures }}</strong> parse failure(s)
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if candidates %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Candidate</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Confidence</th>
+                    <th>Parse Quality</th>
+                    <th>Matched Skills</th>
+                    <th>Missing Skills</th>
+                    <th>Reasoning</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in candidates %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        <strong>{{ c.name if c.name else "Unknown" }}</strong><br>
+                        <span class="text-muted small">{{ c.email if c.email else "No email found" }}</span><br>
+                        <span class="text-muted small">{{ c.file_name }}</span>
+                    </td>
+                    <td>
+                        <span class="badge {% if c.shortlist_status == 'Shortlisted' %}bg-success{% elif c.shortlist_status == 'Reserve' %}bg-info text-dark{% elif c.shortlist_status == 'Failed Parse - Needs Review' %}bg-dark{% else %}bg-secondary{% endif %}">
+                            {{ c.shortlist_status if c.shortlist_status else "Not Evaluated" }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if c.score is not none %}
+                        <span class="badge {% if c.score >= 70 %}bg-success{% elif c.score >= 40 %}bg-warning text-dark{% else %}bg-danger{% endif %} fs-6">
+                            {{ c.score }}/100
+                        </span>
+                        {% else %}
+                        <span class="badge bg-dark fs-6">Not Scored</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if c.confidence == 'High' %}bg-primary{% elif c.confidence == 'Medium' %}bg-secondary{% elif c.confidence == 'N/A' %}bg-dark{% else %}bg-light text-dark border{% endif %}">
+                            {{ c.confidence }}
+                        </span>
+                        {% if c.needs_human_review %}
+                        <br><span class="badge bg-danger mt-1">Needs Human Review</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if c.parse_quality == 'Clean' %}bg-success{% elif c.parse_quality == 'Partial' %}bg-warning text-dark{% elif c.parse_quality == 'Failed' %}bg-danger{% else %}bg-light text-dark border{% endif %}">
+                            {{ c.parse_quality if c.parse_quality else "Unknown" }}
+                        </span>
+                        {% if c.extraction_method == 'ocr' %}
+                        <br><span class="text-muted small">via OCR</span>
+                        {% endif %}
+                    </td>
+                    <td class="small">
+                        {{ (c.matched_required_skills + c.matched_preferred_skills) | join(", ") or "None" }}
+                    </td>
+                    <td class="small text-danger">
+                        {{ (c.missing_required_skills + c.missing_preferred_skills) | join(", ") or "None" }}
+                    </td>
+                    <td class="small">{{ c.reasoning }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">No valid PDF resumes were processed. Please go back and try again.</div>
+    {% endif %}
+
+</div>
+</body>
+</html>

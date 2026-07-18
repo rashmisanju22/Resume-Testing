@@ -1,0 +1,14 @@
+/* Minimal custom styling on top of Bootstrap */
+
+body {
+    background-color: #f7f7f9;
+}
+
+.card {
+    border: none;
+    border-radius: 14px;
+}
+
+table td, table th {
+    vertical-align: middle;
+}

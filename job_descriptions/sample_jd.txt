@@ -1,0 +1,14 @@
+REQUIRED_SKILLS: python, machine learning, pandas, sql
+PREFERRED_SKILLS: aws, docker, nlp, tensorflow
+CGPA_MIN: 6.5
+SLOTS: 3
+
+Job Title: Data Science Intern
+
+We are looking for a motivated Data Science Intern to join our team.
+The candidate should be comfortable working with Python and have a
+solid understanding of machine learning fundamentals. Experience with
+SQL and data manipulation libraries such as pandas is required.
+
+Familiarity with cloud platforms (AWS), containerization (Docker),
+and NLP techniques is a strong plus.
